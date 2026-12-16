@@ -1,0 +1,25 @@
+# Only source, documentation and the files needed to build the app are public.
+# Opt in to new file types here. Keep local stores, backups and previews out.
+*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/DESIGN.md
+!/Makefile
+!/Package.swift
+!/Sources/
+!/Sources/StrongPassword/
+!/Sources/StrongPassword/*.swift
+!/Tests/
+!/Tests/StrongPasswordTests/
+!/Tests/StrongPasswordTests/*.swift
+!/Support/
+!/Support/Info.plist
+!/Support/AppIcon.png
+!/scripts/
+!/scripts/build-app.sh
+!/scripts/make-icon.swift
+!/scripts/package-release.sh
+!/.github/
+!/.github/workflows/
+!/.github/workflows/release.yml
