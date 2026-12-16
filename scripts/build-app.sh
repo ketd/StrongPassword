@@ -21,6 +21,10 @@ rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 
 install -m 755 "$BIN_DIR/$APP_NAME" "$APP_DIR/Contents/MacOS/$APP_NAME"
+if [[ "$CONFIGURATION" == release ]]; then
+    # SwiftPM's debug map contains absolute source paths. Sign after stripping it.
+    xcrun strip -S -no_code_signature_warning "$APP_DIR/Contents/MacOS/$APP_NAME"
+fi
 install -m 644 "$ROOT_DIR/LICENSE" "$APP_DIR/Contents/Resources/LICENSE"
 cp "$ROOT_DIR/Support/Info.plist" "$APP_DIR/Contents/Info.plist"
 if [[ -n "${RELEASE_VERSION:-}" ]]; then

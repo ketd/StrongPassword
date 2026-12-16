@@ -32,6 +32,10 @@ app=StrongPassword.app
     /usr/bin/unzip -q "$archive"
     binary="$app/Contents/MacOS/StrongPassword"
     test -x "$binary"
+    if LC_ALL=C grep -aFq '/Users/' "$binary"; then
+        echo "Refusing to distribute a binary with a macOS user directory path" >&2
+        exit 1
+    fi
     test -s "$app/Contents/Resources/AppIcon.icns"
     cmp "$root/LICENSE" "$app/Contents/Resources/LICENSE"
     test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version"
