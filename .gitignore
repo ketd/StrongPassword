@@ -4,6 +4,15 @@
 !/.gitignore
 !/LICENSE
 !/README.md
+!/README.zh-CN.md
+!/docs/
+!/docs/screenshots/
+!/docs/screenshots/accounts-light.png
+!/docs/screenshots/accounts-dark.png
+!/docs/screenshots/generator-light.png
+!/docs/screenshots/generator-dark.png
+!/docs/screenshots/editor-multiline-light.png
+!/docs/screenshots/editor-multiline-dark.png
 !/DESIGN.md
 !/Makefile
 !/Package.swift

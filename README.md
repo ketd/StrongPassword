@@ -1,26 +1,89 @@
 # StrongPassword
 
-适用于 macOS 的原生账户管理器与密码生成器，采用 SwiftUI 开发，界面为简体中文。
-你可以在三栏视图中浏览 gopass 目录、搜索条目、复制路径或按需读取密码，也可以切换到本机钥匙串。
+**English** · [简体中文](README.zh-CN.md)
 
-项目采用 [MIT 许可证](LICENSE)，适用于从 v1.0.0 起的源代码与应用程序。
+A native macOS app for browsing [gopass](https://github.com/gopasspw/gopass) entries, managing local Keychain accounts, and generating passwords. Search folders and copy entry paths without unlocking a password. The generator also works on its own.
 
-## 下载安装
+[Download for macOS](https://github.com/ketd/StrongPassword/releases/latest) · [Build from source](#build-from-source) · [MIT license](LICENSE)
 
-在仓库的 **Releases** 页面下载最新版的 `StrongPassword-版本号-macOS-universal.zip` 和 `SHA256SUMS`。一个安装包同时支持 Apple 芯片和 Intel，系统要求为 macOS 13 或更高版本。
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/accounts-dark.png"><img src="docs/screenshots/accounts-light.png" alt="Three-pane account browser with the Demo entry selected and its password hidden" width="100%"></picture>
 
-在下载目录运行 `shasum -a 256 -c SHA256SUMS`，确认文件名后显示 `OK`。解压并将 `StrongPassword.app` 拖入「应用程序」。发布包采用临时签名（ad hoc），未经 Apple 公证，macOS 可能会阻止首次启动。也可以使用 Xcode 从源码构建。
+| Password generator | Multiline password editor |
+| :---: | :---: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/generator-dark.png"><img src="docs/screenshots/generator-light.png" alt="Five sample passwords with digits and symbols highlighted" width="100%"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-multiline-dark.png"><img src="docs/screenshots/editor-multiline-light.png" alt="An example account with a masked three-line password and notes" width="100%"></picture> |
 
-## 开始使用
+*The app interface is in Simplified Chinese. Screenshots use fictional accounts. Never reuse the example passwords.*
 
-- **账户管理**（⌘2）默认使用已配置的 [gopass](https://github.com/gopasspw/gopass)。⌘F 搜索，⌘N 新建，⇧⌘C 复制完整路径，⌥⌘C 复制密码。切换到钥匙串时不会自动迁移数据。
-- **密码生成**（⌘1）可独立使用。设置长度、数量和字符类别，按 ⌘R 重新生成。保存到 gopass 时，名称可以包含目录，例如 `demo/mail`。
-- **网站图标**会通过 HTTPS 访问网站首页和图标，网站可看到请求和 IP 地址。本机缓存包含缩略图和哈希值，不含明文网址。旧条目可以点「获取网站图标」单独读取。
-- **同步**沿用你配置的 gopass 远端。每次本地写入或删除后，应用会尝试同步。请先确认密码库的远端配置。删除条目不会清除 Git 历史。
+## Installation
 
-## 从源码构建
+The universal build runs on **macOS 13 or later** on both Apple silicon and Intel Macs.
 
-需要支持 Swift 6 的完整 Xcode。在项目根目录执行以下命令。
+1. Download the universal ZIP and `SHA256SUMS` from the [latest release](https://github.com/ketd/StrongPassword/releases/latest). Keep them in the same directory.
+2. In that directory, run `shasum -a 256 -c SHA256SUMS` in Terminal. Check that the ZIP is marked `OK`.
+3. Unzip the archive and drag `StrongPassword.app` into Applications.
+
+The app is ad hoc signed and has not been notarized by Apple. macOS may block the first launch. You can also [build it locally](#build-from-source).
+
+## Getting started
+
+StrongPassword opens in Accounts and uses your existing gopass store by default. The storage picker also provides access to accounts saved by StrongPassword in the local macOS Keychain. Switching stores leaves both sets of entries intact.
+
+| Shortcut | Action |
+| --- | --- |
+| ⌘1 / ⌘2 | Switch to the generator or accounts |
+| ⌘F | Search all folders |
+| ⌘N | Add an account |
+| ⇧⌘C | Copy the full gopass entry path |
+| ⌥⌘C | Read and copy the selected password |
+| ⌘R | Refresh accounts or generate a new batch |
+
+### Manage accounts
+
+Select a folder on the left to include its subfolders. Pick an entry in the middle to see details on the right. Drag the dividers to resize the panes. Search results include parent paths. Press Return to focus the results, then use the arrow keys to navigate.
+
+Browsing, searching and copying paths leave gopass entries encrypted. Revealing or copying a password and editing an account decrypt the selected entry on demand. Delete is in the More menu.
+
+Give a new entry a full path such as `demo/mail`. The username, website and notes are optional. Both stores support multiline notes. The editor's Generate button creates a 24-character password with uppercase and lowercase letters, digits and symbols, excluding ambiguous characters.
+
+### Generate passwords
+
+Choose a length, count and character classes. StrongPassword uses Apple's Security framework for randomness, avoids modulo bias and includes each enabled class at least once by default. The strength estimate follows the current settings. Digits appear in blue and symbols in copper. Long passwords wrap on screen without adding line breaks when copied. Use the person-plus button to save a result as an account.
+
+## Website icons and privacy
+
+Enter a domain or URL in the website field and press Tab to preview the icon, or save the entry directly. For an existing gopass entry, use the icon action in the inspector to read its website without displaying or copying the password. This can prompt you to unlock that entry. Revealing, copying or editing the password also makes the website available to the icon loader.
+
+- The app contacts the site's home page and same-site icons directly over HTTPS. Requests omit the path, query and fragment of the entered URL. They carry no account credentials or cookies. The site can see the request and your IP address.
+- IP addresses, local hostnames, nonstandard ports and third-party icon hosts are skipped. A key appears when no icon is available. After a failed request, automatic lookups pause for five minutes. Retry or save again to bypass the delay.
+- The cache in `~/Library/Caches/local.strong-password.app/WebsiteIcons` stores a thumbnail, a site hash and a timestamp under a hashed entry ID. It contains no plaintext URL or entry name. A recognizable icon can still identify a site. The app can fetch icons again if macOS clears the cache.
+
+## Using gopass
+
+### Setup and unlocking
+
+Install and configure gopass first. StrongPassword checks `/opt/homebrew/bin`, `/usr/local/bin` and the app's inherited `PATH`. It uses your existing encryption recipients and Git remotes.
+
+If GPG uses a terminal-only pinentry, unlock from the terminal first or configure a graphical pinentry such as `pinentry-mac`. Enter the private-key passphrase in the GPG dialog. StrongPassword never receives that passphrase. Cancelling the dialog stops the read. Unlock prompts and caching follow your GPG agent and pinentry settings.
+
+### Edits and sync
+
+**Check the remotes configured for your password store before making changes.** After a successful local save or deletion, the app runs `gopass sync` and refreshes the list. If sync fails, the local changes remain available. Retry or sync manually from the toolbar. Deleting an entry leaves its earlier Git history intact.
+
+New paths must be unique. The editor checks for changes since opening an entry and keeps its path fixed. Avoid concurrent writes to the same entry from the app and the terminal. Passwords pass through process input and output in memory. StrongPassword keeps them out of command-line arguments and plaintext temporary files, and does not log gopass output or errors. Existing gopass hooks still apply.
+
+### Multiline passwords and other clients
+
+Press Shift-Return in the gopass password field or paste multiple lines to expand the editor. Saving and copying preserve spaces, blank lines and trailing line breaks. Keychain passwords, paths, usernames and websites are single-line.
+
+[gopass treats the first line as the password](https://github.com/gopasspw/gopass/blob/master/docs/secrets.md). Single-line entries use the standard format. For multiline passwords, StrongPassword stores the Base64-encoded UTF-8 value on the first line and adds `strongpassword-format: multiline-base64-v1`. gopass handles encryption.
+
+For these entries, `gopass show -o` and other clients return the encoded value. Copy the original text in the app or pipe the CLI output through `base64 -D` on macOS. Remove the format field if you replace the password with a single line outside the app.
+
+The editor recognizes `username`, `user`, `login`, `email`, `url`, `website`, `notes` and `note`. Notes support indented continuation lines. Unknown fields and free-form text are retained on edits. The form does not support YAML documents or binary entries.
+
+## Build from source
+
+Install Xcode with Swift 6 support, then run these commands from the project root.
 
 ```sh
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
@@ -29,166 +92,27 @@ make app
 open .build/app/StrongPassword.app
 ```
 
-`make install` 将本机版本安装到 `~/Applications`。`make package` 在 `.build/dist/` 中生成通用 ZIP 和 SHA-256 校验文件。
+- `make install` installs the app in `~/Applications`. macOS may request Keychain access again after a rebuild.
+- `make uninstall` removes the installed app and leaves both stores intact.
+- `make package` creates a universal ZIP and `SHA256SUMS` in `.build/dist/`.
 
-## 自动发布
+### Tests and previews
 
-向 `main` 提交代码或发起合并请求时，GitHub Actions 会运行离线测试、打包并验证应用。维护者推送形如 `v1.2.3` 的标签后，工作流会把标签中的版本写入发布包，并在校验通过后创建 GitHub Release。构建使用 GitHub 托管的环境。只有发布任务拥有仓库内容写入权限。
-
-请使用虚构账户复现问题。提交代码或反馈时，请移除真实的条目路径、网址、密钥、个人截图和终端日志。
-
-## English guide
-
-StrongPassword is a native SwiftUI account manager and password generator for macOS 13 or later. The interface is in Simplified Chinese. The universal ZIP in **Releases** supports Apple silicon and Intel Macs. It is ad hoc signed and has not been notarized by Apple. The [MIT License](LICENSE) applies to the source and app starting with v1.0.0.
-
-It uses Apple's Security framework as the random source, avoids modulo bias,
-and guarantees each enabled character class appears at least once by default.
-
-StrongPassword opens in Accounts. Choose a folder, select an entry in
-the middle column, then use the details on the right. Drag either divider
-to give a pane more room. Press **⌘1** for the generator or **⌘2** to
-return to accounts. In the generator,
-the strength estimate reflects the current settings and accounts for required
-character classes. Press **⌘R** to replace the results. Digits appear in blue
-and symbols in copper. Long passwords wrap on screen without adding line breaks
-to the copied text. In accounts, **⌘F** focuses search, **⌘N** creates an
-account, and **⌘R** refreshes the list.
-
-Accounts uses your existing **gopass** store by default. The storage picker
-also provides access to accounts previously saved in the local macOS Keychain.
-Nothing is automatically migrated or deleted when switching backends.
-
-### Website icons
-
-Enter a domain or URL in **网站** and press Tab to preview its icon, or save
-immediately. Icon loading runs in the background. The list and details
-show a key if the field is empty, the site is offline or no suitable icon
-is available.
-
-For an existing gopass entry, click **获取网站图标** to read the website
-without showing or copying the password. This may prompt you to unlock
-the selected entry. The app also learns the site when you reveal or copy
-the password, edit the account, or save it. Browsing and copying paths
-never decrypt entries. Keychain entries already include the website.
-
-While fetching, the list and inspector show a progress indicator. If the
-site doesn't respond, **重试获取图标** retries immediately. A failed
-automatic lookup is cached for five minutes to avoid repeated background
-requests. Retrying or saving bypasses that delay.
-
-Requests go directly to the site over HTTPS. They start at the home page,
-without the entered path, query or fragment, and use same-site icon links
-or conventional icon paths. The site can see the request and your IP.
-The app sends no account credentials or cookies to fetch icons. IP addresses,
-local hostnames, nonstandard ports and third-party icon hosts are skipped.
-
-The local cache at `~/Library/Caches/local.strong-password.app/WebsiteIcons`
-stores a thumbnail, a site hash and a timestamp under a hashed entry ID.
-No plaintext URL or entry name is stored in that cache. A recognizable
-image can still identify a site. Icons stay on this Mac and can be
-rediscovered if macOS removes the cache.
-
-### Setting up gopass
-
-Install and configure gopass first. The app searches `/opt/homebrew/bin`,
-`/usr/local/bin`, and its inherited PATH. It reuses gopass's existing configuration,
-encryption recipients and Git remotes. GPG agent must be able to unlock your key;
-if your setup uses terminal-only pinentry, unlock from a terminal first or configure
-a graphical pinentry. For Homebrew on Apple Silicon, install `pinentry-mac`, add
-`pinentry-program /opt/homebrew/bin/pinentry-mac` to `~/.gnupg/gpg-agent.conf`
-(preserving any existing settings), then run `gpgconf --reload gpg-agent`.
-On Intel Macs, use the actual Homebrew prefix instead of `/opt/homebrew`.
-The next reveal/copy/edit operation opens the GPG passphrase dialog. Enter your
-private-key passphrase there, not in the app's account password field. The app
-does not receive or store that passphrase. Cancelling the dialog cancels the read.
-Custom environment-only configuration must also be available
-to the launched app.
-
-Unlock prompts and passphrase caching depend on your GPG agent and pinentry
-configuration. Directory listing does not decrypt secrets.
-
-### Managing accounts
-
-- Browse or search entry paths without decrypting passwords. Press Return in
-  search to move to the results, then use the arrow keys to select an entry.
-  Click **复制路径** or press **⇧⌘C** for the full gopass path. The same
-  action is available in the entry's context menu. **复制密码** (**⌥⌘C**)
-  reads the selected password on demand. The More menu contains Delete.
-- Use the collapsible directory sidebar to scope the list to a folder and its
-  descendants. Root entries have their own filter. Breadcrumbs navigate to parent
-  folders; search spans all folders and preserves each result's parent path.
-  New entry paths start empty, regardless of the selected folder.
-- Reveal or copy a password, or edit an entry, to decrypt it on demand.
-- Save generated passwords using the person-plus button. The name is a gopass
-  path such as `websites/example`; usernames and websites are optional.
-- The account editor also has a Generate button for a 24-character password
-  with uppercase/lowercase letters, digits and symbols, excluding ambiguous
-  characters. Optional multiline notes are saved with the account in either store.
-  For gopass, notes appear after revealing or opening the entry for editing.
-- The gopass password field starts on one line. Press Shift-Return or paste
-  multiple lines to expand it, even while the password is hidden. Existing
-  multiline passwords open expanded. In the expanded editor, Return inserts
-  another line break. Click the eye to reveal, and Save to finish. Removing
-  all line breaks restores the compact field. The app preserves
-  whitespace, blank lines and trailing line breaks when saving and copying.
-  Entry paths/names, websites, usernames and Keychain passwords remain single-line.
-- [gopass treats the first line as the password](https://github.com/gopasspw/gopass/blob/master/docs/secrets.md).
-  Single-line passwords keep the standard format. For multiline passwords the
-  app puts the Base64-encoded UTF-8 value on the first line and adds the field
-  `strongpassword-format: multiline-base64-v1`. This keeps the entire password
-  out of the entry's metadata. Encryption is still handled by gopass.
-  For these entries, `gopass show -o` and other clients return the encoded
-  value. Use the app's Copy button for the original text, or pipe the CLI
-  output through `base64 -D` on macOS. When replacing the password with a
-  single line outside the app, remove the format field too.
-- For unmarked entries the app continues to use only the first line as the
-  password. `username`, `user`, `login`, `email`, `url` and
-  `website` fields are recognized. Unknown fields and notes are retained on edits.
-  YAML documents and binary secrets are not supported by the form editor.
-- The notes editor recognizes `notes:` and `note:` fields with indented
-  continuation lines. Other free-form text is retained as-is when saving.
-- Existing paths cannot be renamed in the form. Duplicate new paths are rejected;
-  edits check whether the decrypted content changed since opening. This detects
-  stale edits but is not a cross-process atomic lock; avoid concurrent writes to
-  the same entry from the terminal and app.
-- After each successful local save/edit/delete, the app runs `gopass sync`
-  against your existing remotes and refreshes the entry list. If sync fails,
-  local changes are retained and a retry action is shown. The toolbar also
-  allows manual sync. The app disables gopass's implicit push/sync **only for
-  its subprocesses**, so it can report local-save and remote-sync outcomes
-  separately; no GitHub credentials or remotes are changed.
-- Deleting a gopass entry does not erase its earlier Git history.
-
-Secrets are passed over process stdin/stdout in memory, never command-line
-arguments or plaintext temporary files. The app does not log gopass output or
-stderr, because diagnostics may include secret material; only predefined error
-categories are shown. Operations run off the
-UI thread and report errors/timeouts. Existing gopass hooks still apply.
-
-For local builds, macOS may request Keychain access again after the ad-hoc signed
-app is rebuilt. Removing the app leaves both stores intact.
-
-### Testing
-
-Run `swift test` for validation, field-preservation and storage-failure tests.
-To render light and dark previews using mock accounts, run
-`STRONGPASSWORD_PREVIEWS=1 swift test --filter renderWorkspacePreviews`.
-The images are written to `.build/previews/`.
-Integration tests use isolated temporary stores/records and clean up afterwards:
+The default tests run offline. Opt in to render sample screens, test isolated stores or check icon loading from a public site.
 
 ```sh
+STRONGPASSWORD_PREVIEWS=1 swift test --filter renderWorkspacePreviews
 STRONGPASSWORD_TEST_KEYCHAIN=1 swift test
 STRONGPASSWORD_TEST_GOPASS=1 swift test
-# Optional network check using the public homepage at www.apple.com
 STRONGPASSWORD_TEST_WEBSITE_ICONS=1 swift test --filter fetchPublicWebsiteIcon
 ```
 
-If Command Line Tools cannot find the Testing module, select the installed Xcode
-for that command: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test`.
+Light and dark previews are written to `.build/previews/`. Use fictional accounts when reporting issues. Keep real account screenshots, entry paths, private URLs, keys and unreviewed logs out of public reports.
 
-### Building and installing
+### Releases
 
-Use Xcode with Swift 6. Run `make app` to build `.build/app/StrongPassword.app`
-or `make install` to install it in `~/Applications`. Use `make uninstall` to
-remove the installed app. Run `make package` to create a universal ZIP and
-`SHA256SUMS` in `.build/dist/`.
+On pushes and pull requests to `main`, [GitHub Actions](.github/workflows/release.yml) runs the offline tests, packages the app and verifies the archive. Pushing a tag such as `v1.2.3` sets the version in the app bundle and publishes a GitHub release with the verified ZIP and checksum file. Only the release job has permission to write repository contents.
+
+## License
+
+The [MIT License](LICENSE) covers the source and app starting with v1.0.0.
