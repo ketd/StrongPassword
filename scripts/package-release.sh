@@ -22,6 +22,7 @@ app=StrongPassword.app
         "$app/Contents/Info.plist" \
         "$app/Contents/MacOS/StrongPassword" \
         "$app/Contents/Resources/AppIcon.icns" \
+        "$app/Contents/Resources/LICENSE" \
         "$app/Contents/_CodeSignature/CodeResources"
 )
 
@@ -32,6 +33,7 @@ app=StrongPassword.app
     binary="$app/Contents/MacOS/StrongPassword"
     test -x "$binary"
     test -s "$app/Contents/Resources/AppIcon.icns"
+    cmp "$root/LICENSE" "$app/Contents/Resources/LICENSE"
     test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version"
     xcrun lipo "$binary" -verify_arch arm64 x86_64
     codesign --verify --strict --all-architectures --verbose "$app"

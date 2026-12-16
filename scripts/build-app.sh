@@ -21,6 +21,7 @@ rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 
 install -m 755 "$BIN_DIR/$APP_NAME" "$APP_DIR/Contents/MacOS/$APP_NAME"
+install -m 644 "$ROOT_DIR/LICENSE" "$APP_DIR/Contents/Resources/LICENSE"
 cp "$ROOT_DIR/Support/Info.plist" "$APP_DIR/Contents/Info.plist"
 if [[ -n "${RELEASE_VERSION:-}" ]]; then
     plutil -replace CFBundleShortVersionString -string "$RELEASE_VERSION" "$APP_DIR/Contents/Info.plist"

@@ -3,6 +3,8 @@
 适用于 macOS 的原生账户管理器与密码生成器，采用 SwiftUI 开发，界面为简体中文。
 你可以在三栏视图中浏览 gopass 目录、搜索条目、复制路径或按需读取密码，也可以切换到本机钥匙串。
 
+项目采用 [MIT 许可证](LICENSE)，适用于从 v1.0.0 起的源代码与应用程序。
+
 ## 下载安装
 
 在仓库的 **Releases** 页面下载最新版的 `StrongPassword-版本号-macOS-universal.zip` 和 `SHA256SUMS`。一个安装包同时支持 Apple 芯片和 Intel，系统要求为 macOS 13 或更高版本。
@@ -37,7 +39,7 @@ open .build/app/StrongPassword.app
 
 ## English guide
 
-StrongPassword is a native SwiftUI account manager and password generator for macOS 13 or later. The interface is in Simplified Chinese. The universal ZIP in **Releases** supports Apple silicon and Intel Macs. It is ad hoc signed and has not been notarized by Apple.
+StrongPassword is a native SwiftUI account manager and password generator for macOS 13 or later. The interface is in Simplified Chinese. The universal ZIP in **Releases** supports Apple silicon and Intel Macs. It is ad hoc signed and has not been notarized by Apple. The [MIT License](LICENSE) applies to the source and app starting with v1.0.0.
 
 It uses Apple's Security framework as the random source, avoids modulo bias,
 and guarantees each enabled character class appears at least once by default.
